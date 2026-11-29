@@ -78,13 +78,16 @@
   font-size: 12px;
 }
 .practice-voice-consent {
+  container: practice-voice-consent / inline-size;
   display: grid;
   justify-items: start;
   gap: 6px;
   margin-bottom: 12px;
 }
 .practice-voice-consent-actions {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 10px;
   max-width: 100%;
 }
@@ -514,7 +517,7 @@ html:has(.practice-room:modal) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 420px) {
+@container practice-voice-consent (max-width: 374px) {
   .practice-voice-consent-actions {
     gap: 8px;
   }
@@ -522,6 +525,17 @@ html:has(.practice-room:modal) {
     gap: 6px;
     padding-inline: 8px;
     font-size: 13px;
+  }
+}
+@container practice-voice-consent (max-width: 324px) {
+  .practice-voice-consent-actions > .button {
+    gap: 4px;
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .practice-voice-consent-actions .button > svg {
+    width: 14px;
+    flex-shrink: 0;
   }
 }
 .practice-room .practice-question h3 {
