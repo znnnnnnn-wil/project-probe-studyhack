@@ -1,5 +1,39 @@
 import { test, expect } from "@playwright/test";
 
+test("窄屏首页下拉切换示例项目并同步预览和练习入口", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.route("**/api/config", (route) => route.fulfill({ json: { modelMode: "demo" } }));
+  await page.route("**/api/me", (route) => route.fulfill({ status: 401, json: {} }));
+  await page.goto("/");
+  const preview = page.getByRole("article", { name: "练习预览" });
+  const picker = preview.getByRole("combobox", { name: /切换示例项目/ });
+  const options = preview.getByRole("listbox", { name: "切换示例项目" });
+  const practice = page.getByRole("link", { name: "开始示例练习" });
+  const originalQuestion = await preview.getByRole("heading", { level: 3 }).innerText();
+
+  await picker.click();
+  await expect(options.getByRole("option", { selected: true })).toHaveText("校园自习室预约系统");
+  const bounds = await options.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
+  await options.getByRole("option", { name: "课程资料问答助手" }).click();
+  await expect(options).toHaveCount(0);
+  await expect(picker).toBeFocused();
+  await expect(preview.getByRole("heading", { level: 3 })).not.toHaveText(originalQuestion);
+  await expect(practice).toHaveAttribute("href", "#/experience?sample=rag");
+
+  await picker.press("ArrowDown");
+  await picker.press("End");
+  await picker.press("Enter");
+  await expect(picker).toContainText("校园通知定时发送服务");
+  await expect(practice).toHaveAttribute("href", "#/experience?sample=scheduler");
+  await picker.press("Home");
+  await picker.press("Escape");
+  await expect(options).toHaveCount(0);
+  await expect(picker).toContainText("校园通知定时发送服务");
+});
+
 for (const width of [1440, 390]) {
   test(`训练选择器支持鼠标、键盘与正确提交 ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

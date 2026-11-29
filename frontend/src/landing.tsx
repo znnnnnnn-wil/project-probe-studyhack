@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarClock, Database, FileText } from "lucide-react";
 import { dimensions, samples, sampleQuestionFor } from "./experience-data";
+import { TrainingSelect } from "./training-select";
 import "./landing.css";
 
 const scenarioMeta: Record<
@@ -25,6 +26,7 @@ const scenarioMeta: Record<
 };
 
 const dimensionNames = ["职责", "实现", "失败", "验证", "取舍"];
+const sampleOptions = samples.map((sample) => ({ value: sample.id, label: sample.project.name }));
 const experienceHref = (sample: string) => `#/experience?sample=${sample}`;
 
 function MaterialExcerpt({ text, focus }: { text: string; focus?: string }) {
@@ -59,16 +61,16 @@ function PracticePreview({
     <article className="probe-preview" aria-labelledby="probe-preview-title">
       <div className="probe-preview-head">
         <h2 id="probe-preview-title">练习预览</h2>
-        <select
-          className="probe-sample-select"
-          aria-label="切换示例项目"
-          value={sample.id}
-          onChange={(event) => onSampleChange(event.target.value)}
-        >
-          {samples.map((item) => (
-            <option key={item.id} value={item.id}>{item.project.name}</option>
-          ))}
-        </select>
+        <div className="probe-sample-select">
+          <TrainingSelect
+            label="切换示例项目"
+            hideLabel
+            value={sample.id}
+            options={sampleOptions}
+            disabled={false}
+            onChange={onSampleChange}
+          />
+        </div>
       </div>
       <div className="probe-preview-body">
         <div className="probe-preview-rounds" role="group" aria-label="追问维度">
