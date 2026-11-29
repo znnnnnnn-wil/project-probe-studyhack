@@ -23,6 +23,34 @@ async function mockCommon(page: Page, voice = false) {
   });
 }
 
+test("恢复语音面试时取消按钮与同意按钮同排，取消不请求麦克风", async ({ page }) => {
+  await mockCommon(page, true);
+  const voice = await mockHandsFree(page);
+  await page.route(`**${endpoint}`, route => route.fulfill({ json: active }));
+  await page.route(`**${endpoint}/cancel`, route => {
+    expect(route.request().postDataJSON()).toEqual({ roundId: "round" });
+    return route.fulfill({ json: { status: "AVAILABLE", maxTurns: 1 } });
+  });
+  await page.goto(interview);
+  const consent = page.getByRole("button", { name: "同意并进入语音面试", exact: true });
+  const cancel = page.getByRole("button", { name: "取消语音面试", exact: true });
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(consent).toBeEnabled();
+    await expect(cancel).toBeEnabled();
+    const [left, right] = await Promise.all([consent.boundingBox(), cancel.boundingBox()]);
+    if (!left || !right) throw new Error("语音授权按钮未显示");
+    expect(right.y).toBeCloseTo(left.y);
+    expect(right.x).toBeGreaterThan(left.x + left.width);
+    expect(right.x + right.width).toBeLessThanOrEqual(width);
+  }
+  await expect(consent).not.toHaveClass(/\bsecondary\b/);
+  await expect(cancel).toHaveClass(/\bsecondary\b/);
+  await cancel.click();
+  await expect(page).toHaveURL(/#\/projects$/);
+  expect(await voice.micRequested()).toBe(false);
+});
+
 for (const hasAnswer of [false, true]) {
   test(`ASR关闭仍可恢复${hasAnswer ? "已提交回答的报告" : "首题生成失败的面试"}，无需麦克风`, async ({ page }) => {
     const errors: string[] = [];
