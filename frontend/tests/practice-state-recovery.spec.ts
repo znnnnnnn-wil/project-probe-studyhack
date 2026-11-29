@@ -23,7 +23,7 @@ async function mockCommon(page: Page, voice = false) {
   });
 }
 
-test("恢复语音面试时取消按钮与同意按钮同排，取消不请求麦克风", async ({ page }) => {
+test("恢复语音面试时同意与取消按钮同排同尺寸，取消不请求麦克风", async ({ page }) => {
   await mockCommon(page, true);
   const voice = await mockHandsFree(page);
   await page.route(`**${endpoint}`, route => route.fulfill({ json: active }));
@@ -41,6 +41,8 @@ test("恢复语音面试时取消按钮与同意按钮同排，取消不请求�
     const [left, right] = await Promise.all([consent.boundingBox(), cancel.boundingBox()]);
     if (!left || !right) throw new Error("语音授权按钮未显示");
     expect(right.y).toBeCloseTo(left.y);
+    expect(right.width).toBeCloseTo(left.width, 1);
+    expect(right.height).toBeCloseTo(left.height, 1);
     expect(right.x).toBeGreaterThan(left.x + left.width);
     expect(right.x + right.width).toBeLessThanOrEqual(width);
   }
