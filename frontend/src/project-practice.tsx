@@ -167,6 +167,8 @@ function ProjectPractice({ projectId, project, example, exitLabel, onExit, run, 
   const listening = autoListening || face.speaking;
   const thinking = !showingReportProgress && !loadError && (pending || value.status === "GENERATING");
   const openingFailed = !turn && !waiting && value.status === "FAILED";
+  const showVoiceOptions = live && !showingReportProgress && !handsFree && !loadError;
+  const showVoiceConsent = showVoiceOptions && canUseVoiceRoom && value.status === "ACTIVE" && !hasDraft;
   const avatarState = speaking ? "speaking" : thinking ? "thinking" : listening ? "listening" : "idle";
   const avatarStatus = openingFailed ? "首题待重试" : showingReportProgress ? "面试已结束" : finishing ? "正在处理最后一题" :
     speaking ? "面试官正在提问" : thinking ? "面试官正在思考" : preparing ? "准备播报" : listening ? "正在听你的回答" : face.face ? "面试官正在看着你" : "等待你的回答";
@@ -180,6 +182,11 @@ function ProjectPractice({ projectId, project, example, exitLabel, onExit, run, 
     <p role="status">百炼 ASR 暂未就绪，当前无法开始语音面试。</p>
     <Button secondary onClick={checkVoice}>重新检查语音服务</Button>
   </>;
+  const cancelAction = !handsFree && value.roundId && !value.report && (
+    <Button secondary disabled={cancelling} onClick={() => void cancelInterview()}>
+      {cancelling ? "正在取消…" : "取消语音面试"}
+    </Button>
+  );
   const answeredTurns = value.turns?.filter(t => t.answer) || [];
   const projectFields: { label: string; value: string; wide?: boolean }[] = [
     { label: "目标岗位", value: project.targetRole ?? "" },
@@ -364,18 +371,21 @@ function ProjectPractice({ projectId, project, example, exitLabel, onExit, run, 
               onProcessing={setAutoProcessing}
               onReady={setVoiceReady}
         />}
-        {!handsFree && value.roundId && !value.report && <Button secondary disabled={cancelling}
-          onClick={() => void cancelInterview()}>{cancelling ? "正在取消…" : "取消语音面试"}</Button>}
+        {!showVoiceConsent && cancelAction}
         {live && (loadError || (value.status === "FAILED" && !hasDraft)) && action}
-        {live && !showingReportProgress && !handsFree && !loadError && (canUseVoiceRoom ? value.status === "ACTIVE" && !hasDraft && (
+        {showVoiceConsent && (
           <div className="practice-voice-consent">
-            <button type="button" className="button" aria-describedby="practice-voice-consent"
-              disabled={busy || waiting} onClick={enableVoice}>
-              <Mic size={16} aria-hidden="true" />同意并进入语音面试
-            </button>
+            <div className="practice-voice-consent-actions">
+              <button type="button" className="button" aria-describedby="practice-voice-consent"
+                disabled={busy || waiting} onClick={enableVoice}>
+                <Mic size={16} aria-hidden="true" />同意并进入语音面试
+              </button>
+              {cancelAction}
+            </div>
             <small id="practice-voice-consent">{voiceConsent}</small>
           </div>
-        ) : voiceUnavailable)}
+        )}
+        {showVoiceOptions && !canUseVoiceRoom && voiceUnavailable}
         {hasDraft && !waiting && !loadError && <section className="practice-draft" aria-label={staleDraft ? "旧追问的回答草稿" : "未发送的回答"}>
           <h4>{staleDraft ? "旧追问的回答草稿" : "未发送的回答"}</h4>
           <p>{answer}</p>
