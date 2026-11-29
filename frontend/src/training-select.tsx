@@ -7,12 +7,14 @@ type Option = { value: string; label: string };
 
 export function TrainingSelect({
   label,
+  hideLabel = false,
   value,
   options,
   disabled,
   onChange,
 }: {
   label: string;
+  hideLabel?: boolean;
   value: string;
   options: Option[];
   disabled: boolean;
@@ -108,7 +110,7 @@ export function TrainingSelect({
           setOpen(false);
       }}
     >
-      <label id={id + "-label"} htmlFor={id + "-trigger"}>
+      <label id={id + "-label"} htmlFor={id + "-trigger"} hidden={hideLabel}>
         {label}
       </label>
       <button

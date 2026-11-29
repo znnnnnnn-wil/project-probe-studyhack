@@ -2,7 +2,7 @@
   position: relative;
   min-width: 0;
 }
-.training-select > label {
+.training-select > label:not([hidden]) {
   display: block;
   margin-bottom: 8px;
 }
